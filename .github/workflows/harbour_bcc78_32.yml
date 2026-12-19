@@ -1,0 +1,181 @@
+name: Harbour for Windows 32 using BCC 7.80
+
+on:
+  workflow_dispatch:
+    inputs:
+      harbour_ref:
+        description: harbour/core commit or branch to build (empty = master)
+        required: false
+        default: ''
+      release_tag:
+        description: Existing release whose harbour_win32_bcc78_* asset should be replaced with this build (empty = none)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    steps:
+    - name: Verify private BCC 7.80 secrets are configured
+      shell: pwsh
+      env:
+        TOOLCHAIN_REPO: ${{ secrets.TOOLCHAIN_REPO }}
+        TOOLCHAIN_TOKEN: ${{ secrets.TOOLCHAIN_TOKEN }}
+      run: |
+        if ([string]::IsNullOrWhiteSpace($env:TOOLCHAIN_REPO) -or [string]::IsNullOrWhiteSpace($env:TOOLCHAIN_TOKEN)) {
+          Write-Error "Missing repository secrets TOOLCHAIN_REPO and/or TOOLCHAIN_TOKEN. Configure them in Settings -> Secrets and variables -> Actions to fetch private BCC 7.80 without redistributing it."
+          exit 1
+        }
+
+    - name: Checkout harbour/core repo
+      uses: actions/checkout@v4
+      with:
+        repository: harbour/core
+        ref: ${{ inputs.harbour_ref }}
+        path: harbour
+
+    - name: Install dependencies (private BCC 7.80 via GitHub Release)
+      shell: pwsh
+      env:
+        GH_TOKEN: ${{ secrets.TOOLCHAIN_TOKEN }}
+        TOOLCHAIN_REPO: ${{ secrets.TOOLCHAIN_REPO }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        New-Item -ItemType Directory -Force -Path C:\temp | Out-Null
+
+        # Private Embarcadero BCC 7.80 (32-bit) toolchain — never redistributed publicly
+        gh release download bcc78 --repo $env:TOOLCHAIN_REPO --pattern "bcc78.zip" --dir C:\temp
+        Expand-Archive -LiteralPath C:\temp\bcc78.zip -DestinationPath C:\bcc78 -Force
+        Remove-Item C:\temp\bcc78.zip -Force
+
+        # Public third-party build dependencies
+        (New-Object System.Net.WebClient).DownloadFile('https://bitbucket.org/lorenzodla/mod_harbour_actions_resources/downloads/OpenSSL-Win32.zip', 'C:\temp\OpenSSL-Win32.zip')
+        Expand-Archive -LiteralPath C:\temp\OpenSSL-Win32.zip -DestinationPath C:\OpenSSL -Force
+        (New-Object System.Net.WebClient).DownloadFile('https://bitbucket.org/lorenzodla/mod_harbour_actions_resources/downloads/curl-7.54.0-win32-mingw.zip', 'C:\temp\curl-7.54.0-win32-mingw.zip')
+        Expand-Archive -LiteralPath C:\temp\curl-7.54.0-win32-mingw.zip -DestinationPath C:\curl -Force
+        (New-Object System.Net.WebClient).DownloadFile('https://github.com/FiveTechSoft/Harbour_builder/raw/master/.github/temp/win32/bcc7/libcurl.lib', 'C:\temp\libcurl.lib')
+        (New-Object System.Net.WebClient).DownloadFile('https://bitbucket.org/lorenzodla/mod_harbour_actions_resources/downloads/acesdk.zip', 'C:\temp\acesdk.zip')
+        Expand-Archive -LiteralPath C:\temp\acesdk.zip -DestinationPath C:\acesdk -Force
+
+        # Verify bcc32.exe version
+        & C:\bcc78\bin\bcc32.exe --version
+
+    - name: Patch sources for BCC 7.80 (32-bit)
+      shell: pwsh
+      run: |
+        cd harbour
+        $makeHb = Join-Path $PWD 'contrib\make.hb'
+        $content = [System.IO.File]::ReadAllText($makeHb, [System.Text.Encoding]::UTF8)
+        $content = $content.Replace(' -quiet ', ' ')
+        [System.IO.File]::WriteAllText($makeHb, $content, [System.Text.Encoding]::UTF8)
+
+        $hbp = Join-Path $PWD 'contrib\hbssl\hbssl.hbp'
+        $hbpContent = [System.IO.File]::ReadAllText($hbp, [System.Text.Encoding]::UTF8)
+        $hbpContent = $hbpContent.Replace('-iflag={bcc}-a', '-iflag={bcc}-a -iflag={bcc}-w-8065')
+        [System.IO.File]::WriteAllText($hbp, $hbpContent, [System.Text.Encoding]::UTF8)
+
+        $bccCfg = 'C:\bcc78\bin\bcc32.cfg'
+        if (Test-Path $bccCfg) {
+          $cfgContent = [System.IO.File]::ReadAllText($bccCfg, [System.Text.Encoding]::ASCII)
+          if ($cfgContent -notmatch 'w-8065') {
+            $cfgContent = $cfgContent.TrimEnd() + "`n-w-8065`n-w-8045`n-w-8080`n-w-8056`n"
+            [System.IO.File]::WriteAllText($bccCfg, $cfgContent, [System.Text.Encoding]::ASCII)
+          }
+        } else {
+          [System.IO.File]::WriteAllText($bccCfg, "-w-8065`n-w-8045`n-w-8080`n-w-8056`n", [System.Text.Encoding]::ASCII)
+        }
+
+        $evp = Join-Path $PWD 'contrib\hbssl\evppkey.c'
+        if (Test-Path $evp) {
+          $evpContent = [System.IO.File]::ReadAllText($evp, [System.Text.Encoding]::UTF8)
+          [System.IO.File]::WriteAllText($evp, "#pragma warn -8065`n#pragma warn -8045`n" + $evpContent, [System.Text.Encoding]::UTF8)
+        }
+
+        $tinymt = Join-Path $PWD 'contrib\hbtinymt\3rd\tinymt\tinymt64.h'
+        if (Test-Path $tinymt) {
+          $tc = [System.IO.File]::ReadAllText($tinymt, [System.Text.Encoding]::UTF8)
+          [System.IO.File]::WriteAllText($tinymt, "#pragma warn -8056`n" + $tc, [System.Text.Encoding]::UTF8)
+        }
+
+        Get-ChildItem 'contrib' -Directory | ForEach-Object {
+          Get-ChildItem $_.FullName -Filter '*.c' -Recurse -File -ErrorAction SilentlyContinue
+        } | ForEach-Object {
+          $fc = [System.IO.File]::ReadAllText($_.FullName, [System.Text.Encoding]::UTF8)
+          if (-not $fc.StartsWith('#pragma')) {
+            [System.IO.File]::WriteAllText($_.FullName, "#pragma warn -8065`n#pragma warn -8045`n#pragma warn -8056`n#pragma warn -8080`n" + $fc, [System.Text.Encoding]::UTF8)
+          }
+        }
+
+    - name: Compile and install Harbour (BCC 7.80 32-bit)
+      shell: cmd
+      run: |
+        cd harbour
+        set path=c:\bcc78\bin
+        set LIB=c:\bcc78\lib
+        set HB_BUILD_MODE=c
+        set HB_USER_CFLAGS=-w-sig -w-8071 -w-8084 -w-8065
+        set HB_USER_LDFLAGS=-L"c:\bcc78\lib" -L"c:\bcc78\lib\psdk"
+        set HB_USER_PRGFLAGS=-l-
+        set HB_BUILD_CONTRIBS=
+        set HB_WITH_OPENSSL=C:\OpenSSL\include
+        set HB_WITH_CURL=C:\curl\include
+        set HB_WITH_ADS=C:\acesdk
+        set HB_STATIC_OPENSSL=yes
+        set HB_STATIC_CURL=yes
+        set HB_COMPILER=bcc
+        set HB_BUILD_CONTRIB_DYN=no
+        set HB_BUILD_DYN=no
+        set HB_USER_RESFLAGS=-Ic:\\bcc78\\include\\windows\\sdk\\
+        set HB_INSTALL_PREFIX=%GITHUB_WORKSPACE%\output
+        if exist "contrib\3rd\sqlite3" rmdir /s /q "contrib\3rd\sqlite3"
+        if exist "contrib\hbsqlit3" rmdir /s /q "contrib\hbsqlit3"
+        if exist "contrib\hbxdiff" rmdir /s /q "contrib\hbxdiff"
+        if exist "contrib\sddsqlt3" rmdir /s /q "contrib\sddsqlt3"
+        win-make.exe || exit /b 1
+        win-make.exe install || exit /b 1
+        if exist "C:\temp\libcurl.lib" copy "C:\temp\libcurl.lib" "%HB_INSTALL_PREFIX%\lib\win\bcc\"
+
+    - name: Get current time
+      id: current-time
+      shell: pwsh
+      run: |
+        $time = Get-Date -Format "yyyyMMdd"
+        "formattedTime=$time" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+    - name: Upload Harbour to artifact
+      env:
+        TIME: "${{ steps.current-time.outputs.formattedTime }}"
+      uses: actions/upload-artifact@v4
+      with:
+        name: harbour_win32_bcc78_${{ env.TIME }}
+        path: output
+
+  replace-release-asset:
+    needs: build
+    if: inputs.release_tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+      - name: Replace harbour_win32_bcc78_* asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          set -e
+          art_dir=$(ls -d art/harbour_win32_bcc78_*/ | head -1)
+          name=$(basename "$art_dir")
+          short=${TAG#core-}
+          zip_name="${name}_core-${short}.zip"
+          (cd "$art_dir" && zip -qr "$GITHUB_WORKSPACE/$zip_name" .)
+          for old in $(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' | grep '^harbour_win32_bcc78_' || true); do
+            [ "$old" = "$zip_name" ] || gh release delete-asset "$TAG" "$old" -R "$GITHUB_REPOSITORY" -y
+          done
+          gh release upload "$TAG" "$zip_name" -R "$GITHUB_REPOSITORY" --clobber

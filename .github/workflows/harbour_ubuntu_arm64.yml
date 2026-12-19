@@ -15,10 +15,10 @@ jobs:
     - name: Checkout mod_harbour repo
       uses: actions/checkout@v4
 
-    - name: Checkout FiveTechSoft/harbour repo
+    - name: Checkout harbour/core repo
       uses: actions/checkout@v4
       with:
-       repository: FiveTechSoft/harbour
+       repository: harbour/core
        path: harbour
 
     - name: Install dependencies

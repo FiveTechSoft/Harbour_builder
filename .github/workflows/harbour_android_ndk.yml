@@ -18,10 +18,10 @@ jobs:
           - { abi: x86_64, triple: x86_64-linux-android,      pfx: x86_64-linux-android,     cpu: x86_64 }
 
     steps:
-    - name: Checkout FiveTechSoft/harbour repo
+    - name: Checkout harbour/core repo
       uses: actions/checkout@v4
       with:
-       repository: FiveTechSoft/harbour
+       repository: harbour/core
        path: harbour
 
     - name: Setup Android NDK

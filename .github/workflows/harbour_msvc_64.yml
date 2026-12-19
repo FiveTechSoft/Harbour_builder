@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       harbour_ref:
-        description: FiveTechSoft/harbour commit to build (empty = master)
+        description: harbour/core commit to build (empty = master)
         required: false
         default: ''
 
@@ -19,10 +19,10 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
-    - name: Checkout FiveTechSoft/harbour repo
+    - name: Checkout harbour/core repo
       uses: actions/checkout@v4
       with:
-       repository: FiveTechSoft/harbour
+       repository: harbour/core
        ref: ${{ inputs.harbour_ref }}
        path: harbour
 

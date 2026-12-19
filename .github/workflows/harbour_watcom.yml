@@ -11,10 +11,10 @@ jobs:
     runs-on: windows-2022
 
     steps:
-    - name: Checkout FiveTechSoft/harbour repo
+    - name: Checkout harbour/core repo
       uses: actions/checkout@v4
       with:
-       repository: FiveTechSoft/harbour
+       repository: harbour/core
        path: harbour
 
     - name: Install Open Watcom V2

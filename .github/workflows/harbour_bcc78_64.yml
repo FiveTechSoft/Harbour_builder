@@ -1,0 +1,159 @@
+name: Harbour for Windows 64 using BCC 7.80
+
+on:
+  workflow_dispatch:
+    inputs:
+      harbour_ref:
+        description: harbour/core commit or branch to build (empty = master)
+        required: false
+        default: ''
+      release_tag:
+        description: Existing release whose harbour_win64_bcc78_* asset should be replaced with this build (empty = none)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    steps:
+    - name: Verify private BCC 7.80 secrets are configured
+      shell: pwsh
+      env:
+        TOOLCHAIN_REPO: ${{ secrets.TOOLCHAIN_REPO }}
+        TOOLCHAIN_TOKEN: ${{ secrets.TOOLCHAIN_TOKEN }}
+      run: |
+        if ([string]::IsNullOrWhiteSpace($env:TOOLCHAIN_REPO) -or [string]::IsNullOrWhiteSpace($env:TOOLCHAIN_TOKEN)) {
+          Write-Error "Missing repository secrets TOOLCHAIN_REPO and/or TOOLCHAIN_TOKEN. Configure them in Settings -> Secrets and variables -> Actions to fetch private BCC 7.80 without redistributing it."
+          exit 1
+        }
+
+    - name: Checkout harbour/core repo
+      uses: actions/checkout@v4
+      with:
+        repository: harbour/core
+        ref: ${{ inputs.harbour_ref }}
+        path: harbour
+
+    - name: Install dependencies (private BCC 7.80 64-bit & 32-bit host tools)
+      shell: pwsh
+      env:
+        GH_TOKEN: ${{ secrets.TOOLCHAIN_TOKEN }}
+        TOOLCHAIN_REPO: ${{ secrets.TOOLCHAIN_REPO }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        New-Item -ItemType Directory -Force -Path C:\temp | Out-Null
+
+        # Private Embarcadero BCC 7.80 toolchains — never redistributed publicly
+        gh release download bcc78 --repo $env:TOOLCHAIN_REPO --pattern "bcc7864_bin_lib.zip" --dir C:\temp
+        gh release download bcc78 --repo $env:TOOLCHAIN_REPO --pattern "bcc7864_include.zip" --dir C:\temp
+        gh release download bcc78 --repo $env:TOOLCHAIN_REPO --pattern "bcc78.zip" --dir C:\temp
+
+        Expand-Archive -LiteralPath C:\temp\bcc7864_bin_lib.zip -DestinationPath C:\bcc78 -Force
+        Expand-Archive -LiteralPath C:\temp\bcc7864_include.zip -DestinationPath C:\bcc78 -Force
+        Expand-Archive -LiteralPath C:\temp\bcc78.zip -DestinationPath C:\bcc32 -Force
+        Remove-Item C:\temp\bcc7864_bin_lib.zip, C:\temp\bcc7864_include.zip, C:\temp\bcc78.zip -Force
+
+        Add-Content C:\bcc32\bin\bcc32.cfg "`n-w-8065`n-w-8045`n-w-8080`n-w-8056`n"
+
+        # Public third-party build dependencies
+        (New-Object System.Net.WebClient).DownloadFile('https://bitbucket.org/lorenzodla/mod_harbour_actions_resources/downloads/OpenSSL-Win32.zip', 'C:\temp\OpenSSL-Win32.zip')
+        Expand-Archive -LiteralPath C:\temp\OpenSSL-Win32.zip -DestinationPath C:\OpenSSL -Force
+        (New-Object System.Net.WebClient).DownloadFile('https://bitbucket.org/lorenzodla/mod_harbour_actions_resources/downloads/curl-7.54.0-win32-mingw.zip', 'C:\temp\curl-7.54.0-win32-mingw.zip')
+        Expand-Archive -LiteralPath C:\temp\curl-7.54.0-win32-mingw.zip -DestinationPath C:\curl -Force
+
+        & C:\bcc78\bin\bcc64.exe --version
+
+    - name: Patch sources for BCC64
+      shell: pwsh
+      run: |
+        (New-Object System.Net.WebClient).DownloadFile('https://github.com/FiveTechSoft/Harbour_builder/raw/master/.github/temp/patch_hbmk2_bcc64.py', 'C:\temp\patch_hbmk2_bcc64.py')
+        python C:\temp\patch_hbmk2_bcc64.py harbour\utils\hbmk2\hbmk2.prg
+
+    - name: Build native host tools (BCC 7.80 32-bit, no contribs)
+      shell: cmd
+      run: |
+        cd harbour
+        set path=c:\bcc32\bin
+        set LIB=c:\bcc32\lib
+        set HB_BUILD_MODE=c
+        set HB_USER_CFLAGS=-w-sig -w-8071 -w-8084 -w-8065
+        set HB_USER_LDFLAGS=-L"c:\bcc32\lib" -L"c:\bcc32\lib\psdk"
+        set HB_USER_PRGFLAGS=-l-
+        set HB_USER_RESFLAGS=-Ic:\\bcc32\\include\\windows\\sdk\\
+        set HB_BUILD_CONTRIBS=no
+        set HB_BUILD_DYN=no
+        set HB_COMPILER=bcc
+        win-make.exe || ( if exist bin\win\bcc\hbpp.exe tdump -em bin\win\bcc\hbpp.exe & exit /b 1 )
+        if not exist bin\win\bcc\hbmk2.exe ( echo host hbmk2.exe missing & exit /b 1 )
+        bin\win\bcc\hbmk2.exe --version
+
+    - name: Compile and install Harbour (BCC 7.80 64-bit)
+      shell: cmd
+      run: |
+        cd harbour
+        set path=c:\bcc78\bin
+        set INCLUDE=c:\bcc78\Include;C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\um;C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\shared;C:\Program Files (x86)\Windows Kits\10\Include\10.0.26100.0\ucrt
+        set LIB=c:\bcc78\lib;C:\Program Files (x86)\Windows Kits\10\Lib\10.0.26100.0\ucrt\x64;C:\Program Files (x86)\Windows Kits\10\Lib\10.0.26100.0\um\x64
+        set HB_BUILD_MODE=c
+        set HB_USER_CFLAGS=
+        set HB_USER_LDFLAGS=-L"c:\bcc78\lib" -L"c:\bcc78\lib\psdk"
+        set HB_USER_PRGFLAGS=-l-
+        set HB_BUILD_CONTRIBS=hbhpdf hbwin hbct xhb hbziparc hbmzip hbtip hbzebra hbcurl
+        set HB_HOST_BIN=%GITHUB_WORKSPACE%\harbour\bin\win\bcc
+        set HB_WITH_OPENSSL=C:\OpenSSL\include
+        set HB_WITH_CURL=C:\curl\include
+        set HB_STATIC_OPENSSL=yes
+        set HB_STATIC_CURL=yes
+        set HB_COMPILER=bcc64
+        set HB_BUILD_CONTRIB_DYN=no
+        set HB_BUILD_DYN=no
+        set HB_INSTALL_PREFIX=%GITHUB_WORKSPACE%\output
+        win-make.exe || exit /b 1
+        win-make.exe install || exit /b 1
+        for %%l in (hbvm hbhpdf libhpdf png hbwin hbct xhb hbziparc hbmzip minizip hbtip hbzebra hbcurl) do if not exist "%HB_INSTALL_PREFIX%\lib\win\bcc64\%%l.a" ( echo Missing %%l.a & exit /b 1 )
+        if not exist "%HB_INSTALL_PREFIX%\include\hbapi.h" ( echo Missing include & exit /b 1 )
+
+    - name: Get current time
+      id: current-time
+      shell: pwsh
+      run: |
+        $time = Get-Date -Format "yyyyMMdd"
+        "formattedTime=$time" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+    - name: Upload Harbour to artifact
+      env:
+        TIME: "${{ steps.current-time.outputs.formattedTime }}"
+      uses: actions/upload-artifact@v4
+      with:
+        name: harbour_win64_bcc78_${{ env.TIME }}
+        path: output
+
+  replace-release-asset:
+    needs: build
+    if: inputs.release_tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: art
+      - name: Replace harbour_win64_bcc78_* asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          set -e
+          art_dir=$(ls -d art/harbour_win64_bcc78_*/ | head -1)
+          name=$(basename "$art_dir")
+          short=${TAG#core-}
+          zip_name="${name}_core-${short}.zip"
+          (cd "$art_dir" && zip -qr "$GITHUB_WORKSPACE/$zip_name" .)
+          for old in $(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' | grep '^harbour_win64_bcc78_' || true); do
+            [ "$old" = "$zip_name" ] || gh release delete-asset "$TAG" "$old" -R "$GITHUB_REPOSITORY" -y
+          done
+          gh release upload "$TAG" "$zip_name" -R "$GITHUB_REPOSITORY" --clobber

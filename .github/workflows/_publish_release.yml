@@ -1,9 +1,12 @@
-name: Publish release for FiveTechSoft/harbour SHA
+name: Publish release for harbour/core SHA
 
 on:
   workflow_run:
     workflows:
       - Harbour for Windows 32 using BCC
+      - Harbour for Windows 64 using BCC
+      - Harbour for Windows 32 using BCC 7.80
+      - Harbour for Windows 64 using BCC 7.80
       - Harbour for Windows 32 using clang
       - Harbour for Windows 64 using clang
       - Harbour for Windows 32 using Zig
@@ -41,7 +44,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Read tracked FiveTechSoft/harbour SHA
+      - name: Read tracked harbour/core SHA
         id: sha
         run: |
           if [ ! -s .github/last_core_sha.txt ]; then
@@ -56,7 +59,7 @@ jobs:
           echo "full=$full" >> "$GITHUB_OUTPUT"
           echo "short=$short" >> "$GITHUB_OUTPUT"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "Target tag: $tag (FiveTechSoft/harbour@$full)"
+          echo "Target tag: $tag (harbour/core@$full)"
 
       - name: Skip if release already exists
         id: exists
@@ -98,6 +101,10 @@ jobs:
             harbour_win64_msvc.yml
             harbour_win_arm_msvc.yml
           )
+          optional_workflows=(
+            harbour_bcc78_32.yml
+            harbour_bcc78_64.yml
+          )
           missing=0
           : > runs.txt
           for wf in "${workflows[@]}"; do
@@ -110,6 +117,17 @@ jobs:
             else
               echo "  $wf: run $run_id"
               echo "$wf:$run_id" >> runs.txt
+            fi
+          done
+          for wf in "${optional_workflows[@]}"; do
+            run_id=$(gh api \
+              "repos/$GITHUB_REPOSITORY/actions/workflows/$wf/runs?branch=master&status=success&per_page=1" \
+              --jq '.workflow_runs[0].id // empty' 2>/dev/null || true)
+            if [ -n "$run_id" ]; then
+              echo "  $wf (optional): run $run_id"
+              echo "$wf:$run_id" >> runs.txt
+            else
+              echo "  $wf (optional): no successful run yet — skipping without blocking release"
             fi
           done
           if [ $missing -gt 0 ]; then
@@ -145,7 +163,7 @@ jobs:
           for wf_dir in release-staging/*/; do
             for art_dir in "$wf_dir"*/; do
               art_name=$(basename "$art_dir")
-              # Append FiveTechSoft/harbour short SHA to the zip name for traceability.
+              # Append harbour/core short SHA to the zip name for traceability.
               zip_name="${art_name}_core-${CORE_SHORT}.zip"
               echo "Zipping $art_dir -> assets/$zip_name"
               (cd "$art_dir" && zip -qr "$GITHUB_WORKSPACE/assets/$zip_name" .)
@@ -164,8 +182,8 @@ jobs:
           full="${{ steps.sha.outputs.full }}"
           date=$(date -u +%Y-%m-%d)
           notes=$(cat <<EOF
-          Automatic build of [FiveTechSoft/harbour@${short}](https://github.com/FiveTechSoft/harbour/commit/${full})
-          for every supported flavour.
+          Automatic build of [harbour/core@${short}](https://github.com/harbour/core/commit/${full})
+          for every supported flavour (including BCC 7.70 and BCC 7.80).
 
           - Date (UTC): ${date}
           - Upstream commit: \`${full}\`
@@ -178,7 +196,7 @@ jobs:
           )
           gh release create "$tag" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Harbour built from FiveTechSoft/harbour@${short}" \
+            --title "Harbour built from harbour/core@${short}" \
             --notes "$notes" \
             assets/*.zip
           echo "Released $tag with $(ls assets/*.zip | wc -l) assets."

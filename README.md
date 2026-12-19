@@ -2,7 +2,9 @@
 Harbour builder builds all Harbour flavours automatically using GitHub Actions.
 
 Source repository (built from):
-https://github.com/FiveTechSoft/harbour
+https://github.com/harbour/core
+
+Includes automated Windows builds for both **Embarcadero BCC 7.70 (32/64)** and **Embarcadero BCC 7.80 (32/64)** (fetched via private CI secrets without redistributing the compiler), plus MinGW, MSVC, Clang, Zig, Open Watcom, Linux and macOS.
 
 Website:
 https://fivetechsoft.github.io/Harbour_builder/
