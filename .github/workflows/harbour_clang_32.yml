@@ -22,10 +22,15 @@ jobs:
 
     - name: Install dependencies
       run: |
-         (new-object System.Net.WebClient).DownloadFile('https://bitbucket.org/lorenzodla/mod_harbour_actions_resources/downloads/OpenSSL-Win32.zip', 'C:\temp\OpenSSL-Win32.zip')
-         Expand-Archive -LiteralPath C:\temp\OpenSSL-Win32.zip -DestinationPath C:\OpenSSL -Force
-         (new-object System.Net.WebClient).DownloadFile('https://bitbucket.org/lorenzodla/mod_harbour_actions_resources/downloads/curl-7.54.0-win32-mingw.zip', 'C:\temp\curl-7.54.0-win32-mingw.zip')
-         Expand-Archive -LiteralPath C:\temp\curl-7.54.0-win32-mingw.zip -DestinationPath C:\curl -Force
+         choco install openssl -y --no-progress
+         $opensslSrc = @('C:\Program Files\OpenSSL-Win64','C:\Program Files\OpenSSL') | Where-Object { Test-Path $_ } | Select-Object -First 1
+         if (-not $opensslSrc) { throw "OpenSSL install dir not found" }
+         Copy-Item -Path $opensslSrc -Destination 'C:\OpenSSL' -Recurse -Force
+         choco install curl -y --no-progress
+         $curlDir = Get-ChildItem 'C:\ProgramData\chocolatey\lib\curl\tools' -Directory | Where-Object { $_.Name -like 'curl-*' } | Select-Object -First 1
+         if (-not $curlDir) { throw "curl dir not found under chocolatey lib" }
+         Copy-Item -Path $curlDir.FullName -Destination 'C:\curl' -Recurse -Force
+         (Get-Content -path harbour\contrib\hbssl\hbssl.hbp) -replace '/../inc32','' | Set-Content -path harbour\contrib\hbssl\hbssl.hbp
 
     - name: Locate LLVM/clang
       shell: pwsh

@@ -28,16 +28,24 @@ jobs:
        ref: ${{ inputs.harbour_ref }}
        path: harbour
 
-    - name: Install dependencies
+    - name: Setup MSYS2 MinGW 32-bit toolchain
+      uses: msys2/setup-msys2@v2
+      with:
+        msystem: MINGW32
+        update: false
+        install: >-
+          mingw-w64-i686-gcc
+          mingw-w64-i686-openssl
+          mingw-w64-i686-curl
+
+    - name: Install OpenADS headers
+      shell: pwsh
       run: |
-         (new-object System.Net.WebClient).DownloadFile('https://bitbucket.org/lorenzodla/mod_harbour_actions_resources/downloads/mingw32.zip', 'C:\temp\mingw32.zip')
-         Expand-Archive -LiteralPath C:\temp\mingw32.zip -DestinationPath C:\mingw32 -Force
-         choco install openssl -y --no-progress
-         # 32-bit curl headers for hbcurl (choco curl is 64-bit and never lands in C:\curl)
-         (new-object System.Net.WebClient).DownloadFile('https://bitbucket.org/lorenzodla/mod_harbour_actions_resources/downloads/curl-7.54.0-win32-mingw.zip', 'C:\temp\curl-7.54.0-win32-mingw.zip')
-         Expand-Archive -LiteralPath C:\temp\curl-7.54.0-win32-mingw.zip -DestinationPath C:\curl -Force
-         (new-object System.Net.WebClient).DownloadFile('https://bitbucket.org/lorenzodla/mod_harbour_actions_resources/downloads/acesdk.zip', 'C:\temp\acesdk.zip')
-         Expand-Archive -LiteralPath C:\temp\acesdk.zip -DestinationPath C:\acesdk -Force
+         New-Item -ItemType Directory -Force -Path C:\acesdk | Out-Null
+         foreach ($hdr in @('ace.h','error.h','platform.h','version.h')) {
+           (New-Object System.Net.WebClient).DownloadFile("https://raw.githubusercontent.com/FiveTechSoft/OpenADS/main/include/openads/$hdr", "C:\acesdk\$hdr")
+         }
+         (Get-Content -path harbour\contrib\hbssl\hbssl.hbp) -replace '/../inc32','' | Set-Content -path harbour\contrib\hbssl\hbssl.hbp
 
     - name: Compile and install Harbour
       shell: cmd
@@ -46,15 +54,15 @@ jobs:
         set HB_BUILD_MODE=c
         set HB_USER_PRGFLAGS=-l-
         set HB_BUILD_CONTRIBS=
-        set HB_WITH_OPENSSL=C:\OpenSSL\include
-        set HB_WITH_CURL=C:\curl\include
+        set HB_WITH_OPENSSL=C:\msys64\mingw32\include
+        set HB_WITH_CURL=C:\msys64\mingw32\include
         set HB_WITH_ADS=C:\acesdk
         set HB_STATIC_OPENSSL=yes
         set HB_STATIC_CURL=yes
         set HB_COMPILER=mingw
         set HB_BUILD_CONTRIB_DYN=no
         set HB_BUILD_DYN=no
-        set path=c:\mingw32\mingw32\bin;%path%
+        set path=C:\msys64\mingw32\bin;%path%
         set HB_INSTALL_PREFIX=%GITHUB_WORKSPACE%\output
         win-make.exe || exit /b 1
         win-make.exe install || exit /b 1

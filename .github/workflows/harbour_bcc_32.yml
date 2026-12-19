@@ -18,17 +18,34 @@ jobs:
        repository: harbour/core
        path: harbour
 
-    - name: Install dependencies
+    - name: Checkout private BCC 7.70 toolchain (read-only deploy key)
+      uses: actions/checkout@v4
+      with:
+        repository: ${{ secrets.TOOLCHAIN_REPO }}
+        ssh-key: ${{ secrets.TOOLCHAIN_DEPLOY_KEY }}
+        sparse-checkout: bcc77
+        path: private-toolchains
+
+    - name: Install dependencies (private BCC 7.70 + official OpenSSL/cURL/OpenADS)
+      shell: pwsh
       run: |
-         (new-object System.Net.WebClient).DownloadFile('https://bitbucket.org/lorenzodla/mod_harbour_actions_resources/downloads/OpenSSL-Win32.zip', 'C:\temp\OpenSSL-Win32.zip')
-         Expand-Archive -LiteralPath C:\temp\OpenSSL-Win32.zip -DestinationPath C:\OpenSSL -Force
-         (new-object System.Net.WebClient).DownloadFile('https://bitbucket.org/lorenzodla/mod_harbour_actions_resources/downloads/curl-7.54.0-win32-mingw.zip', 'C:\temp\curl-7.54.0-win32-mingw.zip')
-         Expand-Archive -LiteralPath C:\temp\curl-7.54.0-win32-mingw.zip -DestinationPath C:\curl -Force
-         (new-object System.Net.WebClient).DownloadFile('https://github.com/FiveTechSoft/Harbour_builder/raw/master/.github/temp/win32/bcc7/libcurl.lib', 'C:\temp\libcurl.zip')
-         (new-object System.Net.WebClient).DownloadFile('https://github.com/FiveTechSoft/Harbour_builder/raw/master/.github/temp/bcc77.zip', 'C:\temp\bcc77.zip')
-         Expand-Archive -LiteralPath C:\temp\bcc77.zip -DestinationPath C:\bcc77 -Force
-         (new-object System.Net.WebClient).DownloadFile('https://bitbucket.org/lorenzodla/mod_harbour_actions_resources/downloads/acesdk.zip', 'C:\temp\acesdk.zip')
-         Expand-Archive -LiteralPath C:\temp\acesdk.zip -DestinationPath C:\acesdk -Force
+         $ErrorActionPreference = 'Stop'
+         New-Item -ItemType Directory -Force -Path C:\temp, C:\acesdk | Out-Null
+         Expand-Archive -LiteralPath private-toolchains\bcc77\bcc77.zip -DestinationPath C:\bcc77 -Force
+         Remove-Item -Recurse -Force private-toolchains
+         choco install openssl -y --no-progress
+         $opensslSrc = @('C:\Program Files\OpenSSL-Win64','C:\Program Files\OpenSSL') | Where-Object { Test-Path $_ } | Select-Object -First 1
+         if (-not $opensslSrc) { throw "OpenSSL install dir not found" }
+         Copy-Item -Path $opensslSrc -Destination 'C:\OpenSSL' -Recurse -Force
+         choco install curl -y --no-progress
+         $curlDir = Get-ChildItem 'C:\ProgramData\chocolatey\lib\curl\tools' -Directory | Where-Object { $_.Name -like 'curl-*' } | Select-Object -First 1
+         if (-not $curlDir) { throw "curl dir not found under chocolatey lib" }
+         Copy-Item -Path $curlDir.FullName -Destination 'C:\curl' -Recurse -Force
+         (New-Object System.Net.WebClient).DownloadFile('https://github.com/FiveTechSoft/Harbour_builder/raw/master/.github/temp/win32/bcc7/libcurl.lib', 'C:\temp\libcurl.lib')
+         foreach ($hdr in @('ace.h','error.h','platform.h','version.h')) {
+           (New-Object System.Net.WebClient).DownloadFile("https://raw.githubusercontent.com/FiveTechSoft/OpenADS/main/include/openads/$hdr", "C:\acesdk\$hdr")
+         }
+         (Get-Content -path harbour\contrib\hbssl\hbssl.hbp) -replace '/../inc32','' | Set-Content -path harbour\contrib\hbssl\hbssl.hbp
 
     - name: Patch sources for BCC32
       shell: pwsh

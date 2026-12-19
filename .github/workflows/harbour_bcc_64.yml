@@ -28,21 +28,33 @@ jobs:
        ref: ${{ inputs.harbour_ref }}
        path: harbour
 
-    - name: Install dependencies
+    - name: Checkout private BCC 7.70 toolchain (read-only deploy key)
+      uses: actions/checkout@v4
+      with:
+        repository: ${{ secrets.TOOLCHAIN_REPO }}
+        ssh-key: ${{ secrets.TOOLCHAIN_DEPLOY_KEY }}
+        sparse-checkout: bcc77
+        path: private-toolchains
+
+    - name: Install dependencies (private BCC 7.70 + official OpenSSL/cURL)
+      shell: pwsh
       run: |
-         (new-object System.Net.WebClient).DownloadFile('https://bitbucket.org/lorenzodla/mod_harbour_actions_resources/downloads/OpenSSL-Win32.zip', 'C:\temp\OpenSSL-Win32.zip')
-         Expand-Archive -LiteralPath C:\temp\OpenSSL-Win32.zip -DestinationPath C:\OpenSSL -Force
-         (new-object System.Net.WebClient).DownloadFile('https://bitbucket.org/lorenzodla/mod_harbour_actions_resources/downloads/curl-7.54.0-win32-mingw.zip', 'C:\temp\curl-7.54.0-win32-mingw.zip')
-         Expand-Archive -LiteralPath C:\temp\curl-7.54.0-win32-mingw.zip -DestinationPath C:\curl -Force
-         (new-object System.Net.WebClient).DownloadFile('https://github.com/FiveTechSoft/Harbour_builder/raw/master/.github/temp/bcc7764_bin_lib.zip', 'C:\temp\bcc7764_bin_lib.zip')
-         Expand-Archive -LiteralPath C:\temp\bcc7764_bin_lib.zip -DestinationPath C:\bcc77 -Force
-         (new-object System.Net.WebClient).DownloadFile('https://github.com/FiveTechSoft/Harbour_builder/raw/master/.github/temp/bcc7764_include.zip', 'C:\temp\bcc7764_include.zip')
-         Expand-Archive -LiteralPath C:\temp\bcc7764_include.zip -DestinationPath C:\bcc77 -Force
-         # BCC 32 only to build the native host tools (harbour.exe/hbmk2.exe) used to build the contribs,
-         # because hbmk2 built with bcc64 stops at startup (error 9994, CP init failure)
-         (new-object System.Net.WebClient).DownloadFile('https://github.com/FiveTechSoft/Harbour_builder/raw/master/.github/temp/bcc77.zip', 'C:\temp\bcc77.zip')
-         Expand-Archive -LiteralPath C:\temp\bcc77.zip -DestinationPath C:\bcc32 -Force
+         $ErrorActionPreference = 'Stop'
+         New-Item -ItemType Directory -Force -Path C:\temp | Out-Null
+         Expand-Archive -LiteralPath private-toolchains\bcc77\bcc7764_bin_lib.zip -DestinationPath C:\bcc77 -Force
+         Expand-Archive -LiteralPath private-toolchains\bcc77\bcc7764_include.zip -DestinationPath C:\bcc77 -Force
+         Expand-Archive -LiteralPath private-toolchains\bcc77\bcc77.zip -DestinationPath C:\bcc32 -Force
+         Remove-Item -Recurse -Force private-toolchains
          Add-Content C:\bcc32\bin\bcc32.cfg "`n-w-8065`n-w-8045`n-w-8080`n-w-8056`n"
+         choco install openssl -y --no-progress
+         $opensslSrc = @('C:\Program Files\OpenSSL-Win64','C:\Program Files\OpenSSL') | Where-Object { Test-Path $_ } | Select-Object -First 1
+         if (-not $opensslSrc) { throw "OpenSSL install dir not found" }
+         Copy-Item -Path $opensslSrc -Destination 'C:\OpenSSL' -Recurse -Force
+         choco install curl -y --no-progress
+         $curlDir = Get-ChildItem 'C:\ProgramData\chocolatey\lib\curl\tools' -Directory | Where-Object { $_.Name -like 'curl-*' } | Select-Object -First 1
+         if (-not $curlDir) { throw "curl dir not found under chocolatey lib" }
+         Copy-Item -Path $curlDir.FullName -Destination 'C:\curl' -Recurse -Force
+         (Get-Content -path harbour\contrib\hbssl\hbssl.hbp) -replace '/../inc32','' | Set-Content -path harbour\contrib\hbssl\hbssl.hbp
 
     - name: Patch sources for BCC64
       shell: pwsh

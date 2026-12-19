@@ -20,17 +20,6 @@ jobs:
     runs-on: windows-2022
 
     steps:
-    - name: Verify private BCC 7.80 secrets are configured
-      shell: pwsh
-      env:
-        TOOLCHAIN_REPO: ${{ secrets.TOOLCHAIN_REPO }}
-        TOOLCHAIN_TOKEN: ${{ secrets.TOOLCHAIN_TOKEN }}
-      run: |
-        if ([string]::IsNullOrWhiteSpace($env:TOOLCHAIN_REPO) -or [string]::IsNullOrWhiteSpace($env:TOOLCHAIN_TOKEN)) {
-          Write-Error "Missing repository secrets TOOLCHAIN_REPO and/or TOOLCHAIN_TOKEN. Configure them in Settings -> Secrets and variables -> Actions to fetch private BCC 7.80 without redistributing it."
-          exit 1
-        }
-
     - name: Checkout harbour/core repo
       uses: actions/checkout@v4
       with:
@@ -38,32 +27,39 @@ jobs:
         ref: ${{ inputs.harbour_ref }}
         path: harbour
 
+    - name: Checkout private BCC 7.80 toolchain (read-only deploy key)
+      uses: actions/checkout@v4
+      with:
+        repository: ${{ secrets.TOOLCHAIN_REPO }}
+        ssh-key: ${{ secrets.TOOLCHAIN_DEPLOY_KEY }}
+        sparse-checkout: bcc78
+        path: private-toolchains
+
     - name: Install dependencies (private BCC 7.80 64-bit & 32-bit host tools)
       shell: pwsh
-      env:
-        GH_TOKEN: ${{ secrets.TOOLCHAIN_TOKEN }}
-        TOOLCHAIN_REPO: ${{ secrets.TOOLCHAIN_REPO }}
       run: |
         $ErrorActionPreference = 'Stop'
+        if (-not (Test-Path private-toolchains\bcc78\bcc7864_bin_lib.zip)) {
+          throw "bcc78/bcc7864_bin_lib.zip not uploaded yet to private toolchain repository."
+        }
         New-Item -ItemType Directory -Force -Path C:\temp | Out-Null
-
-        # Private Embarcadero BCC 7.80 toolchains — never redistributed publicly
-        gh release download bcc78 --repo $env:TOOLCHAIN_REPO --pattern "bcc7864_bin_lib.zip" --dir C:\temp
-        gh release download bcc78 --repo $env:TOOLCHAIN_REPO --pattern "bcc7864_include.zip" --dir C:\temp
-        gh release download bcc78 --repo $env:TOOLCHAIN_REPO --pattern "bcc78.zip" --dir C:\temp
-
-        Expand-Archive -LiteralPath C:\temp\bcc7864_bin_lib.zip -DestinationPath C:\bcc78 -Force
-        Expand-Archive -LiteralPath C:\temp\bcc7864_include.zip -DestinationPath C:\bcc78 -Force
-        Expand-Archive -LiteralPath C:\temp\bcc78.zip -DestinationPath C:\bcc32 -Force
-        Remove-Item C:\temp\bcc7864_bin_lib.zip, C:\temp\bcc7864_include.zip, C:\temp\bcc78.zip -Force
+        Expand-Archive -LiteralPath private-toolchains\bcc78\bcc7864_bin_lib.zip -DestinationPath C:\bcc78 -Force
+        Expand-Archive -LiteralPath private-toolchains\bcc78\bcc7864_include.zip -DestinationPath C:\bcc78 -Force
+        Expand-Archive -LiteralPath private-toolchains\bcc78\bcc78.zip -DestinationPath C:\bcc32 -Force
+        Remove-Item -Recurse -Force private-toolchains
 
         Add-Content C:\bcc32\bin\bcc32.cfg "`n-w-8065`n-w-8045`n-w-8080`n-w-8056`n"
 
-        # Public third-party build dependencies
-        (New-Object System.Net.WebClient).DownloadFile('https://bitbucket.org/lorenzodla/mod_harbour_actions_resources/downloads/OpenSSL-Win32.zip', 'C:\temp\OpenSSL-Win32.zip')
-        Expand-Archive -LiteralPath C:\temp\OpenSSL-Win32.zip -DestinationPath C:\OpenSSL -Force
-        (New-Object System.Net.WebClient).DownloadFile('https://bitbucket.org/lorenzodla/mod_harbour_actions_resources/downloads/curl-7.54.0-win32-mingw.zip', 'C:\temp\curl-7.54.0-win32-mingw.zip')
-        Expand-Archive -LiteralPath C:\temp\curl-7.54.0-win32-mingw.zip -DestinationPath C:\curl -Force
+        # Public official third-party build dependencies
+        choco install openssl -y --no-progress
+        $opensslSrc = @('C:\Program Files\OpenSSL-Win64','C:\Program Files\OpenSSL') | Where-Object { Test-Path $_ } | Select-Object -First 1
+        if (-not $opensslSrc) { throw "OpenSSL install dir not found" }
+        Copy-Item -Path $opensslSrc -Destination 'C:\OpenSSL' -Recurse -Force
+        choco install curl -y --no-progress
+        $curlDir = Get-ChildItem 'C:\ProgramData\chocolatey\lib\curl\tools' -Directory | Where-Object { $_.Name -like 'curl-*' } | Select-Object -First 1
+        if (-not $curlDir) { throw "curl dir not found under chocolatey lib" }
+        Copy-Item -Path $curlDir.FullName -Destination 'C:\curl' -Recurse -Force
+        (Get-Content -path harbour\contrib\hbssl\hbssl.hbp) -replace '/../inc32','' | Set-Content -path harbour\contrib\hbssl\hbssl.hbp
 
         & C:\bcc78\bin\bcc64.exe --version
 
