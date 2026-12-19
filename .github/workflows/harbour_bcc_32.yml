@@ -33,8 +33,8 @@ jobs:
          New-Item -ItemType Directory -Force -Path C:\temp, C:\acesdk | Out-Null
          Expand-Archive -LiteralPath private-toolchains\bcc77\bcc77.zip -DestinationPath C:\bcc77 -Force
          Remove-Item -Recurse -Force private-toolchains
-         choco install openssl -y --no-progress
-         $opensslSrc = @('C:\Program Files\OpenSSL-Win64','C:\Program Files\OpenSSL') | Where-Object { Test-Path $_ } | Select-Object -First 1
+         choco install openssl --x86 -y --no-progress
+         $opensslSrc = @('C:\Program Files (x86)\OpenSSL-Win32','C:\Program Files (x86)\OpenSSL','C:\Program Files\OpenSSL-Win64','C:\Program Files\OpenSSL') | Where-Object { Test-Path $_ } | Select-Object -First 1
          if (-not $opensslSrc) { throw "OpenSSL install dir not found" }
          Copy-Item -Path $opensslSrc -Destination 'C:\OpenSSL' -Recurse -Force
          choco install curl -y --no-progress
@@ -51,64 +51,65 @@ jobs:
       shell: pwsh
       run: |
         cd harbour
+        $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
         $makeHb = Join-Path $PWD 'contrib\make.hb'
         $content = [System.IO.File]::ReadAllText($makeHb, [System.Text.Encoding]::UTF8)
         $content = $content.Replace(' -quiet ', ' ')
-        [System.IO.File]::WriteAllText($makeHb, $content, [System.Text.Encoding]::UTF8)
+        [System.IO.File]::WriteAllText($makeHb, $content, $utf8NoBom)
         Write-Host "Patched make.hb: removed -quiet"
         $hbp = Join-Path $PWD 'contrib\hbssl\hbssl.hbp'
         $hbpContent = [System.IO.File]::ReadAllText($hbp, [System.Text.Encoding]::UTF8)
         $hbpContent = $hbpContent.Replace('-iflag={bcc}-a', '-iflag={bcc}-a -iflag={bcc}-w-8065')
-        [System.IO.File]::WriteAllText($hbp, $hbpContent, [System.Text.Encoding]::UTF8)
+        [System.IO.File]::WriteAllText($hbp, $hbpContent, $utf8NoBom)
         Write-Host "Patched hbssl.hbp: added -w-8065"
         $bccCfg = 'C:\bcc77\bin\bcc32.cfg'
         if (Test-Path $bccCfg) {
           $cfgContent = [System.IO.File]::ReadAllText($bccCfg, [System.Text.Encoding]::ASCII)
-          if ($cfgContent -notmatch 'w-8065') {
-            $cfgContent = $cfgContent.TrimEnd() + "`n-w-8065`n-w-8045`n-w-8080`n-w-8056`n"
+          if ($cfgContent -notmatch 'w-8066') {
+            $cfgContent = $cfgContent.TrimEnd() + "`n-w-8065`n-w-8045`n-w-8080`n-w-8056`n-w-8066`n"
             [System.IO.File]::WriteAllText($bccCfg, $cfgContent, [System.Text.Encoding]::ASCII)
           }
         } else {
-          [System.IO.File]::WriteAllText($bccCfg, "-w-8065`n-w-8045`n-w-8080`n-w-8056`n", [System.Text.Encoding]::ASCII)
+          [System.IO.File]::WriteAllText($bccCfg, "-w-8065`n-w-8045`n-w-8080`n-w-8056`n-w-8066`n", [System.Text.Encoding]::ASCII)
         }
-        Write-Host "Created bcc32.cfg with -w-8065"
+        Write-Host "Created bcc32.cfg with warning suppressions"
         $evp = Join-Path $PWD 'contrib\hbssl\evppkey.c'
         $evpContent = [System.IO.File]::ReadAllText($evp, [System.Text.Encoding]::UTF8)
-        $evpContent = "#pragma warn -8065`n#pragma warn -8045`n" + $evpContent
-        [System.IO.File]::WriteAllText($evp, $evpContent, [System.Text.Encoding]::UTF8)
-        Write-Host "Patched evppkey.c: added #pragma warn -8065"
+        $evpContent = "#pragma warn -8065`n#pragma warn -8045`n#pragma warn -8080`n#pragma warn -8066`n" + $evpContent
+        [System.IO.File]::WriteAllText($evp, $evpContent, $utf8NoBom)
+        Write-Host "Patched evppkey.c"
         Get-ChildItem 'contrib\hbhpdf\3rd\libhpdf\hpdfenc*.c' | ForEach-Object {
           $fc = [System.IO.File]::ReadAllText($_.FullName, [System.Text.Encoding]::UTF8)
           if (-not $fc.StartsWith('#pragma')) {
-            [System.IO.File]::WriteAllText($_.FullName, "#pragma warn -8080`n" + $fc, [System.Text.Encoding]::UTF8)
+            [System.IO.File]::WriteAllText($_.FullName, "#pragma warn -8080`n" + $fc, $utf8NoBom)
           }
         }
         Get-ChildItem 'contrib\hbhpdf\3rd\libhpdf\hpdffdf*.c' | ForEach-Object {
           $fc = [System.IO.File]::ReadAllText($_.FullName, [System.Text.Encoding]::UTF8)
           if (-not $fc.StartsWith('#pragma')) {
-            [System.IO.File]::WriteAllText($_.FullName, "#pragma warn -8080`n" + $fc, [System.Text.Encoding]::UTF8)
+            [System.IO.File]::WriteAllText($_.FullName, "#pragma warn -8080`n" + $fc, $utf8NoBom)
           }
         }
         Get-ChildItem 'contrib\hbhpdf\3rd\libhpdf\hpdfpags.c' | ForEach-Object {
           $fc = [System.IO.File]::ReadAllText($_.FullName, [System.Text.Encoding]::UTF8)
           if (-not $fc.StartsWith('#pragma')) {
-            [System.IO.File]::WriteAllText($_.FullName, "#pragma warn -8080`n" + $fc, [System.Text.Encoding]::UTF8)
+            [System.IO.File]::WriteAllText($_.FullName, "#pragma warn -8080`n" + $fc, $utf8NoBom)
           }
         }
         Write-Host "Patched hbhpdf font files: added #pragma warn -8080"
         $tinymt = Join-Path $PWD 'contrib\hbtinymt\3rd\tinymt\tinymt64.h'
         if (Test-Path $tinymt) {
           $tc = [System.IO.File]::ReadAllText($tinymt, [System.Text.Encoding]::UTF8)
-          [System.IO.File]::WriteAllText($tinymt, "#pragma warn -8056`n" + $tc, [System.Text.Encoding]::UTF8)
+          [System.IO.File]::WriteAllText($tinymt, "#pragma warn -8056`n" + $tc, $utf8NoBom)
           Write-Host "Patched tinymt64.h: added #pragma warn -8056"
+        }
         Get-ChildItem 'contrib' -Directory | ForEach-Object { Get-ChildItem $_.FullName -Filter '*.c' -Recurse -File -ErrorAction SilentlyContinue } | ForEach-Object {
           $fc = [System.IO.File]::ReadAllText($_.FullName, [System.Text.Encoding]::UTF8)
           if (-not $fc.StartsWith('#pragma')) {
-            [System.IO.File]::WriteAllText($_.FullName, "#pragma warn -8065`n#pragma warn -8045`n#pragma warn -8056`n#pragma warn -8080`n" + $fc, [System.Text.Encoding]::UTF8)
+            [System.IO.File]::WriteAllText($_.FullName, "#pragma warn -8065`n#pragma warn -8045`n#pragma warn -8056`n#pragma warn -8080`n#pragma warn -8066`n" + $fc, $utf8NoBom)
           }
         }
         Write-Host "Added pragmas to all contrib .c files"
-        }
         Write-Host "Verifying make.hb content around line 567:"
         $lines = [System.IO.File]::ReadAllLines($makeHb, [System.Text.Encoding]::UTF8)
         for ($i = 565; $i -lt 570 -and $i -lt $lines.Length; $i++) {
@@ -140,9 +141,9 @@ jobs:
         if exist "contrib\hbsqlit3" rmdir /s /q "contrib\hbsqlit3"
         if exist "contrib\hbxdiff" rmdir /s /q "contrib\hbxdiff"
         if exist "contrib\sddsqlt3" rmdir /s /q "contrib\sddsqlt3"
-        win-make.exe || exit /b 1
+        win-make.exe || ( bcc32.exe -c -q -CP437 -d -O2 -OS -Ov -Oc -Oi -6 -w-sig -w-8071 -w-8084 -w-8065 -w-8066 -w-8080 -DHBMK_HAS_OPENSSL -DOPENSSL_NO_IDEA -DHB_OPENSSL_STATIC -DUNICODE -tWM -Ic:\bcc77\Include -Ic:\bcc77\Include\dinkumware -Ic:\bcc77\Include\windows\crtl -Ic:\bcc77\Include\windows\sdk -Iinclude -IC:\OpenSSL\include contrib\hbssl\err.c 2>&1 & exit /b 1 )
         win-make.exe install || exit /b 1
-        if exist "%GITHUB_WORKSPACE%\temp\libcurl.lib" copy "%GITHUB_WORKSPACE%\temp\libcurl.lib" "%HB_INSTALL_PREFIX%\lib\win\bcc\"
+        if exist "C:\temp\libcurl.lib" copy "C:\temp\libcurl.lib" "%HB_INSTALL_PREFIX%\lib\win\bcc\"
 
     - name: Get current time
       id: current-time

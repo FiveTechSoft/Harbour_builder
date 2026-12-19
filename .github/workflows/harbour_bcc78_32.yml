@@ -48,8 +48,8 @@ jobs:
 
         # Public official third-party build dependencies
         New-Item -ItemType Directory -Force -Path C:\acesdk | Out-Null
-        choco install openssl -y --no-progress
-        $opensslSrc = @('C:\Program Files\OpenSSL-Win64','C:\Program Files\OpenSSL') | Where-Object { Test-Path $_ } | Select-Object -First 1
+        choco install openssl --x86 -y --no-progress
+        $opensslSrc = @('C:\Program Files (x86)\OpenSSL-Win32','C:\Program Files (x86)\OpenSSL','C:\Program Files\OpenSSL-Win64','C:\Program Files\OpenSSL') | Where-Object { Test-Path $_ } | Select-Object -First 1
         if (-not $opensslSrc) { throw "OpenSSL install dir not found" }
         Copy-Item -Path $opensslSrc -Destination 'C:\OpenSSL' -Recurse -Force
         choco install curl -y --no-progress
@@ -69,37 +69,38 @@ jobs:
       shell: pwsh
       run: |
         cd harbour
+        $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
         $makeHb = Join-Path $PWD 'contrib\make.hb'
         $content = [System.IO.File]::ReadAllText($makeHb, [System.Text.Encoding]::UTF8)
         $content = $content.Replace(' -quiet ', ' ')
-        [System.IO.File]::WriteAllText($makeHb, $content, [System.Text.Encoding]::UTF8)
+        [System.IO.File]::WriteAllText($makeHb, $content, $utf8NoBom)
 
         $hbp = Join-Path $PWD 'contrib\hbssl\hbssl.hbp'
         $hbpContent = [System.IO.File]::ReadAllText($hbp, [System.Text.Encoding]::UTF8)
         $hbpContent = $hbpContent.Replace('-iflag={bcc}-a', '-iflag={bcc}-a -iflag={bcc}-w-8065')
-        [System.IO.File]::WriteAllText($hbp, $hbpContent, [System.Text.Encoding]::UTF8)
+        [System.IO.File]::WriteAllText($hbp, $hbpContent, $utf8NoBom)
 
         $bccCfg = 'C:\bcc78\bin\bcc32.cfg'
         if (Test-Path $bccCfg) {
           $cfgContent = [System.IO.File]::ReadAllText($bccCfg, [System.Text.Encoding]::ASCII)
-          if ($cfgContent -notmatch 'w-8065') {
-            $cfgContent = $cfgContent.TrimEnd() + "`n-w-8065`n-w-8045`n-w-8080`n-w-8056`n"
+          if ($cfgContent -notmatch 'w-8066') {
+            $cfgContent = $cfgContent.TrimEnd() + "`n-w-8065`n-w-8045`n-w-8080`n-w-8056`n-w-8066`n"
             [System.IO.File]::WriteAllText($bccCfg, $cfgContent, [System.Text.Encoding]::ASCII)
           }
         } else {
-          [System.IO.File]::WriteAllText($bccCfg, "-w-8065`n-w-8045`n-w-8080`n-w-8056`n", [System.Text.Encoding]::ASCII)
+          [System.IO.File]::WriteAllText($bccCfg, "-w-8065`n-w-8045`n-w-8080`n-w-8056`n-w-8066`n", [System.Text.Encoding]::ASCII)
         }
 
         $evp = Join-Path $PWD 'contrib\hbssl\evppkey.c'
         if (Test-Path $evp) {
           $evpContent = [System.IO.File]::ReadAllText($evp, [System.Text.Encoding]::UTF8)
-          [System.IO.File]::WriteAllText($evp, "#pragma warn -8065`n#pragma warn -8045`n" + $evpContent, [System.Text.Encoding]::UTF8)
+          [System.IO.File]::WriteAllText($evp, "#pragma warn -8065`n#pragma warn -8045`n#pragma warn -8080`n#pragma warn -8066`n" + $evpContent, $utf8NoBom)
         }
 
         $tinymt = Join-Path $PWD 'contrib\hbtinymt\3rd\tinymt\tinymt64.h'
         if (Test-Path $tinymt) {
           $tc = [System.IO.File]::ReadAllText($tinymt, [System.Text.Encoding]::UTF8)
-          [System.IO.File]::WriteAllText($tinymt, "#pragma warn -8056`n" + $tc, [System.Text.Encoding]::UTF8)
+          [System.IO.File]::WriteAllText($tinymt, "#pragma warn -8056`n" + $tc, $utf8NoBom)
         }
 
         Get-ChildItem 'contrib' -Directory | ForEach-Object {
@@ -107,7 +108,7 @@ jobs:
         } | ForEach-Object {
           $fc = [System.IO.File]::ReadAllText($_.FullName, [System.Text.Encoding]::UTF8)
           if (-not $fc.StartsWith('#pragma')) {
-            [System.IO.File]::WriteAllText($_.FullName, "#pragma warn -8065`n#pragma warn -8045`n#pragma warn -8056`n#pragma warn -8080`n" + $fc, [System.Text.Encoding]::UTF8)
+            [System.IO.File]::WriteAllText($_.FullName, "#pragma warn -8065`n#pragma warn -8045`n#pragma warn -8056`n#pragma warn -8080`n#pragma warn -8066`n" + $fc, $utf8NoBom)
           }
         }
 
