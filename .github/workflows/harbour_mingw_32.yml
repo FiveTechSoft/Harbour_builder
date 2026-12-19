@@ -33,14 +33,20 @@ jobs:
       with:
         msystem: MINGW32
         update: false
-        install: >-
-          mingw-w64-i686-gcc
-          mingw-w64-i686-openssl
-          mingw-w64-i686-curl
+        install: mingw-w64-i686-gcc
 
-    - name: Install OpenADS headers
+    - name: Install OpenSSL, cURL, and OpenADS headers
       shell: pwsh
       run: |
+         $ErrorActionPreference = 'Stop'
+         choco install openssl -y --no-progress
+         $opensslSrc = @('C:\Program Files\OpenSSL-Win64','C:\Program Files\OpenSSL') | Where-Object { Test-Path $_ } | Select-Object -First 1
+         if (-not $opensslSrc) { throw "OpenSSL install dir not found" }
+         Copy-Item -Path $opensslSrc -Destination 'C:\OpenSSL' -Recurse -Force
+         choco install curl -y --no-progress
+         $curlDir = Get-ChildItem 'C:\ProgramData\chocolatey\lib\curl\tools' -Directory | Where-Object { $_.Name -like 'curl-*' } | Select-Object -First 1
+         if (-not $curlDir) { throw "curl dir not found under chocolatey lib" }
+         Copy-Item -Path $curlDir.FullName -Destination 'C:\curl' -Recurse -Force
          New-Item -ItemType Directory -Force -Path C:\acesdk | Out-Null
          foreach ($hdr in @('ace.h','error.h','platform.h','version.h')) {
            (New-Object System.Net.WebClient).DownloadFile("https://raw.githubusercontent.com/FiveTechSoft/OpenADS/main/include/openads/$hdr", "C:\acesdk\$hdr")
@@ -54,8 +60,8 @@ jobs:
         set HB_BUILD_MODE=c
         set HB_USER_PRGFLAGS=-l-
         set HB_BUILD_CONTRIBS=
-        set HB_WITH_OPENSSL=C:\msys64\mingw32\include
-        set HB_WITH_CURL=C:\msys64\mingw32\include
+        set HB_WITH_OPENSSL=C:\OpenSSL\include
+        set HB_WITH_CURL=C:\curl\include
         set HB_WITH_ADS=C:\acesdk
         set HB_STATIC_OPENSSL=yes
         set HB_STATIC_CURL=yes
