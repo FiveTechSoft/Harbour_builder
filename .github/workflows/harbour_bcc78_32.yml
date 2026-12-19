@@ -83,12 +83,12 @@ jobs:
         $bccCfg = 'C:\bcc78\bin\bcc32.cfg'
         if (Test-Path $bccCfg) {
           $cfgContent = [System.IO.File]::ReadAllText($bccCfg, [System.Text.Encoding]::ASCII)
-          if ($cfgContent -notmatch 'w-8066') {
-            $cfgContent = $cfgContent.TrimEnd() + "`n-w-8065`n-w-8045`n-w-8080`n-w-8056`n-w-8066`n"
+          if ($cfgContent -notmatch 'w-8017') {
+            $cfgContent = $cfgContent.TrimEnd() + "`n-w-8065`n-w-8045`n-w-8080`n-w-8056`n-w-8066`n-w-8017`n"
             [System.IO.File]::WriteAllText($bccCfg, $cfgContent, [System.Text.Encoding]::ASCII)
           }
         } else {
-          [System.IO.File]::WriteAllText($bccCfg, "-w-8065`n-w-8045`n-w-8080`n-w-8056`n-w-8066`n", [System.Text.Encoding]::ASCII)
+          [System.IO.File]::WriteAllText($bccCfg, "-w-8065`n-w-8045`n-w-8080`n-w-8056`n-w-8066`n-w-8017`n", [System.Text.Encoding]::ASCII)
         }
 
         $evp = Join-Path $PWD 'contrib\hbssl\evppkey.c'
@@ -108,7 +108,7 @@ jobs:
         } | ForEach-Object {
           $fc = [System.IO.File]::ReadAllText($_.FullName, [System.Text.Encoding]::UTF8)
           if (-not $fc.StartsWith('#pragma')) {
-            [System.IO.File]::WriteAllText($_.FullName, "#pragma warn -8065`n#pragma warn -8045`n#pragma warn -8056`n#pragma warn -8080`n#pragma warn -8066`n" + $fc, $utf8NoBom)
+            [System.IO.File]::WriteAllText($_.FullName, "#pragma warn -8065`n#pragma warn -8045`n#pragma warn -8056`n#pragma warn -8080`n#pragma warn -8066`n#pragma warn -8017`n" + $fc, $utf8NoBom)
           }
         }
 
@@ -119,7 +119,7 @@ jobs:
         set path=c:\bcc78\bin
         set LIB=c:\bcc78\lib
         set HB_BUILD_MODE=c
-        set HB_USER_CFLAGS=-w-sig -w-8071 -w-8084 -w-8065
+        set HB_USER_CFLAGS=-w-sig -w-8071 -w-8084 -w-8065 -w-8066 -w-8017
         set HB_USER_LDFLAGS=-L"c:\bcc78\lib" -L"c:\bcc78\lib\psdk"
         set HB_USER_PRGFLAGS=-l-
         set HB_BUILD_CONTRIBS=

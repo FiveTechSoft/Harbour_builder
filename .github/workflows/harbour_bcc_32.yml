@@ -65,12 +65,12 @@ jobs:
         $bccCfg = 'C:\bcc77\bin\bcc32.cfg'
         if (Test-Path $bccCfg) {
           $cfgContent = [System.IO.File]::ReadAllText($bccCfg, [System.Text.Encoding]::ASCII)
-          if ($cfgContent -notmatch 'w-8066') {
-            $cfgContent = $cfgContent.TrimEnd() + "`n-w-8065`n-w-8045`n-w-8080`n-w-8056`n-w-8066`n"
+          if ($cfgContent -notmatch 'w-8017') {
+            $cfgContent = $cfgContent.TrimEnd() + "`n-w-8065`n-w-8045`n-w-8080`n-w-8056`n-w-8066`n-w-8017`n"
             [System.IO.File]::WriteAllText($bccCfg, $cfgContent, [System.Text.Encoding]::ASCII)
           }
         } else {
-          [System.IO.File]::WriteAllText($bccCfg, "-w-8065`n-w-8045`n-w-8080`n-w-8056`n-w-8066`n", [System.Text.Encoding]::ASCII)
+          [System.IO.File]::WriteAllText($bccCfg, "-w-8065`n-w-8045`n-w-8080`n-w-8056`n-w-8066`n-w-8017`n", [System.Text.Encoding]::ASCII)
         }
         Write-Host "Created bcc32.cfg with warning suppressions"
         $evp = Join-Path $PWD 'contrib\hbssl\evppkey.c'
@@ -106,7 +106,7 @@ jobs:
         Get-ChildItem 'contrib' -Directory | ForEach-Object { Get-ChildItem $_.FullName -Filter '*.c' -Recurse -File -ErrorAction SilentlyContinue } | ForEach-Object {
           $fc = [System.IO.File]::ReadAllText($_.FullName, [System.Text.Encoding]::UTF8)
           if (-not $fc.StartsWith('#pragma')) {
-            [System.IO.File]::WriteAllText($_.FullName, "#pragma warn -8065`n#pragma warn -8045`n#pragma warn -8056`n#pragma warn -8080`n#pragma warn -8066`n" + $fc, $utf8NoBom)
+            [System.IO.File]::WriteAllText($_.FullName, "#pragma warn -8065`n#pragma warn -8045`n#pragma warn -8056`n#pragma warn -8080`n#pragma warn -8066`n#pragma warn -8017`n" + $fc, $utf8NoBom)
           }
         }
         Write-Host "Added pragmas to all contrib .c files"
@@ -123,7 +123,7 @@ jobs:
         set path=c:\bcc77\bin
         set LIB=c:\bcc77\lib
         set HB_BUILD_MODE=c
-        set HB_USER_CFLAGS=-w-sig -w-8071 -w-8084 -w-8065
+        set HB_USER_CFLAGS=-w-sig -w-8071 -w-8084 -w-8065 -w-8066 -w-8017
         set HB_USER_LDFLAGS=-L"c:\bcc77\lib" -L"c:\bcc77\lib\psdk"
         set HB_USER_PRGFLAGS=-l-
         set HB_BUILD_CONTRIBS=
@@ -141,7 +141,7 @@ jobs:
         if exist "contrib\hbsqlit3" rmdir /s /q "contrib\hbsqlit3"
         if exist "contrib\hbxdiff" rmdir /s /q "contrib\hbxdiff"
         if exist "contrib\sddsqlt3" rmdir /s /q "contrib\sddsqlt3"
-        win-make.exe || ( bcc32.exe -c -q -CP437 -d -O2 -OS -Ov -Oc -Oi -6 -w-sig -w-8071 -w-8084 -w-8065 -w-8066 -w-8080 -DHBMK_HAS_OPENSSL -DOPENSSL_NO_IDEA -DHB_OPENSSL_STATIC -DUNICODE -tWM -Ic:\bcc77\Include -Ic:\bcc77\Include\dinkumware -Ic:\bcc77\Include\windows\crtl -Ic:\bcc77\Include\windows\sdk -Iinclude -IC:\OpenSSL\include contrib\hbssl\err.c 2>&1 & exit /b 1 )
+        win-make.exe || exit /b 1
         win-make.exe install || exit /b 1
         if exist "C:\temp\libcurl.lib" copy "C:\temp\libcurl.lib" "%HB_INSTALL_PREFIX%\lib\win\bcc\"
 
