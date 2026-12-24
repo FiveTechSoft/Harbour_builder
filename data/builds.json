@@ -1,37 +1,37 @@
 {
-  "generated_at": "2026-12-23T21:46:39Z",
-  "upstream_sha": "8d66134aa9f5d554c369c47714d96691eef41232",
+  "generated_at": "2026-12-24T02:09:43Z",
+  "upstream_sha": "4b1fbdf964b8520ccd3a03d710512e50df682f53",
   "last_built_sha": "8d66134aa9f5d554c369c47714d96691eef41232",
-  "just_dispatched": false,
+  "just_dispatched": true,
   "repo_stars": 44,
-  "total_downloads": 630,
+  "total_downloads": 636,
   "releases_count": 7,
   "workflows": [
     {
       "file": "harbour_bcc_32.yml",
       "run": {
-        "id": 51222957410,
-        "run_number": 171,
-        "status": "completed",
-        "conclusion": "success",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51222957410",
-        "updated_at": "2026-12-23T01:58:26Z",
-        "created_at": "2026-12-23T01:55:06Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "id": 51488808992,
+        "run_number": 172,
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488808992",
+        "updated_at": "2026-12-24T02:09:13Z",
+        "created_at": "2026-12-24T02:09:09Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     },
     {
       "file": "harbour_bcc_64.yml",
       "run": {
-        "id": 51222961136,
-        "run_number": 235,
-        "status": "completed",
-        "conclusion": "success",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51222961136",
-        "updated_at": "2026-12-23T02:02:14Z",
-        "created_at": "2026-12-23T01:55:08Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "id": 51488812325,
+        "run_number": 236,
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488812325",
+        "updated_at": "2026-12-24T02:09:15Z",
+        "created_at": "2026-12-24T02:09:10Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     },
@@ -46,271 +46,279 @@
     {
       "file": "harbour_clang_32.yml",
       "run": {
-        "id": 51222964546,
-        "run_number": 10,
-        "status": "completed",
-        "conclusion": "success",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51222964546",
-        "updated_at": "2026-12-23T02:07:44Z",
-        "created_at": "2026-12-23T01:55:09Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "id": 51488816111,
+        "run_number": 11,
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488816111",
+        "updated_at": "2026-12-24T02:09:17Z",
+        "created_at": "2026-12-24T02:09:12Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     },
     {
       "file": "harbour_clang_64.yml",
       "run": {
-        "id": 51222967830,
-        "run_number": 9,
-        "status": "completed",
-        "conclusion": "success",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51222967830",
-        "updated_at": "2026-12-23T02:09:44Z",
-        "created_at": "2026-12-23T01:55:10Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "id": 51488819379,
+        "run_number": 10,
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488819379",
+        "updated_at": "2026-12-24T02:09:17Z",
+        "created_at": "2026-12-24T02:09:13Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     },
     {
       "file": "harbour_zig_32.yml",
       "run": {
-        "id": 51222971533,
-        "run_number": 6,
-        "status": "completed",
-        "conclusion": "success",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51222971533",
-        "updated_at": "2026-12-23T02:12:19Z",
-        "created_at": "2026-12-23T01:55:11Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "id": 51488823162,
+        "run_number": 7,
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488823162",
+        "updated_at": "2026-12-24T02:09:19Z",
+        "created_at": "2026-12-24T02:09:14Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     },
     {
       "file": "harbour_zig_64.yml",
       "run": {
-        "id": 51222975025,
-        "run_number": 6,
-        "status": "completed",
-        "conclusion": "success",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51222975025",
-        "updated_at": "2026-12-23T02:10:00Z",
-        "created_at": "2026-12-23T01:55:13Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "id": 51488826293,
+        "run_number": 7,
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488826293",
+        "updated_at": "2026-12-24T02:09:20Z",
+        "created_at": "2026-12-24T02:09:16Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     },
     {
       "file": "harbour_darwin_osx.yml",
       "run": {
-        "id": 51222978621,
-        "run_number": 234,
-        "status": "completed",
-        "conclusion": "success",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51222978621",
-        "updated_at": "2026-12-23T01:58:10Z",
-        "created_at": "2026-12-23T01:55:14Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "id": 51488829607,
+        "run_number": 235,
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488829607",
+        "updated_at": "2026-12-24T02:09:23Z",
+        "created_at": "2026-12-24T02:09:17Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     },
     {
       "file": "harbour_darwin_osx_x86.yml",
       "run": {
-        "id": 51222982544,
-        "run_number": 13,
-        "status": "completed",
-        "conclusion": "success",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51222982544",
-        "updated_at": "2026-12-23T02:31:22Z",
-        "created_at": "2026-12-23T01:55:15Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "id": 51488832824,
+        "run_number": 14,
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488832824",
+        "updated_at": "2026-12-24T02:09:24Z",
+        "created_at": "2026-12-24T02:09:19Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     },
     {
       "file": "harbour_mingw_32.yml",
       "run": {
-        "id": 51222986111,
-        "run_number": 125,
-        "status": "completed",
-        "conclusion": "success",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51222986111",
-        "updated_at": "2026-12-23T02:04:14Z",
-        "created_at": "2026-12-23T01:55:16Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "id": 51488835969,
+        "run_number": 126,
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488835969",
+        "updated_at": "2026-12-24T02:09:23Z",
+        "created_at": "2026-12-24T02:09:20Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     },
     {
       "file": "harbour_mingw_64.yml",
       "run": {
-        "id": 51222989496,
-        "run_number": 193,
-        "status": "completed",
-        "conclusion": "success",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51222989496",
-        "updated_at": "2026-12-23T02:03:57Z",
-        "created_at": "2026-12-23T01:55:18Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "id": 51488838828,
+        "run_number": 194,
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488838828",
+        "updated_at": "2026-12-24T02:09:25Z",
+        "created_at": "2026-12-24T02:09:21Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     },
     {
       "file": "harbour_msvc_32.yml",
       "run": {
-        "id": 51222992746,
-        "run_number": 147,
-        "status": "completed",
-        "conclusion": "success",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51222992746",
-        "updated_at": "2026-12-23T02:04:18Z",
-        "created_at": "2026-12-23T01:55:19Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "id": 51488841911,
+        "run_number": 148,
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488841911",
+        "updated_at": "2026-12-24T02:09:26Z",
+        "created_at": "2026-12-24T02:09:22Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     },
     {
       "file": "harbour_msvc_64.yml",
       "run": {
-        "id": 51222995998,
-        "run_number": 161,
-        "status": "completed",
-        "conclusion": "success",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51222995998",
-        "updated_at": "2026-12-23T02:02:28Z",
-        "created_at": "2026-12-23T01:55:20Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "id": 51488845024,
+        "run_number": 162,
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488845024",
+        "updated_at": "2026-12-24T02:09:27Z",
+        "created_at": "2026-12-24T02:09:23Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     },
     {
       "file": "harbour_watcom.yml",
       "run": {
-        "id": 51222999246,
-        "run_number": 7,
-        "status": "completed",
-        "conclusion": "success",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51222999246",
-        "updated_at": "2026-12-23T01:57:17Z",
-        "created_at": "2026-12-23T01:55:21Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "id": 51488848360,
+        "run_number": 8,
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488848360",
+        "updated_at": "2026-12-24T02:09:29Z",
+        "created_at": "2026-12-24T02:09:25Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     },
     {
       "file": "harbour_ubuntu_64.yml",
       "run": {
-        "id": 51223002592,
-        "run_number": 219,
-        "status": "completed",
-        "conclusion": "success",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51223002592",
-        "updated_at": "2026-12-23T02:00:04Z",
-        "created_at": "2026-12-23T01:55:23Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "id": 51488851408,
+        "run_number": 220,
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488851408",
+        "updated_at": "2026-12-24T02:09:35Z",
+        "created_at": "2026-12-24T02:09:26Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     },
     {
       "file": "harbour_ubuntu_arm64.yml",
       "run": {
-        "id": 51223006167,
-        "run_number": 11,
-        "status": "completed",
-        "conclusion": "success",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51223006167",
-        "updated_at": "2026-12-23T02:00:32Z",
-        "created_at": "2026-12-23T01:55:24Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "id": 51488854009,
+        "run_number": 12,
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488854009",
+        "updated_at": "2026-12-24T02:09:34Z",
+        "created_at": "2026-12-24T02:09:27Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     },
     {
       "file": "harbour_win64_ADS_msvc.yml",
       "run": {
-        "id": 51223010122,
-        "run_number": 129,
-        "status": "completed",
-        "conclusion": "success",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51223010122",
-        "updated_at": "2026-12-23T02:08:58Z",
-        "created_at": "2026-12-23T01:55:25Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "id": 51488857206,
+        "run_number": 130,
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488857206",
+        "updated_at": "2026-12-24T02:09:33Z",
+        "created_at": "2026-12-24T02:09:29Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     },
     {
       "file": "harbour_win64_msvc.yml",
       "run": {
-        "id": 51223014626,
-        "run_number": 167,
-        "status": "completed",
-        "conclusion": "success",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51223014626",
-        "updated_at": "2026-12-23T02:09:27Z",
-        "created_at": "2026-12-23T01:55:27Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "id": 51488860291,
+        "run_number": 168,
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488860291",
+        "updated_at": "2026-12-24T02:09:34Z",
+        "created_at": "2026-12-24T02:09:30Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     },
     {
       "file": "harbour_win_arm_msvc.yml",
       "run": {
-        "id": 51223017794,
-        "run_number": 11,
-        "status": "completed",
-        "conclusion": "success",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51223017794",
-        "updated_at": "2026-12-23T02:01:51Z",
-        "created_at": "2026-12-23T01:55:28Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "id": 51488863166,
+        "run_number": 12,
+        "status": "in_progress",
+        "conclusion": null,
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488863166",
+        "updated_at": "2026-12-24T02:09:35Z",
+        "created_at": "2026-12-24T02:09:31Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     },
     {
       "file": "harbour_android_ndk.yml",
       "run": {
-        "id": 51223021324,
-        "run_number": 12,
-        "status": "completed",
-        "conclusion": "success",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51223021324",
-        "updated_at": "2026-12-23T02:03:26Z",
-        "created_at": "2026-12-23T01:55:29Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "id": 51488866226,
+        "run_number": 13,
+        "status": "queued",
+        "conclusion": null,
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488866226",
+        "updated_at": "2026-12-24T02:09:32Z",
+        "created_at": "2026-12-24T02:09:32Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     },
     {
       "file": "harbour_ios.yml",
       "run": {
-        "id": 51223024277,
-        "run_number": 12,
+        "id": 51488869356,
+        "run_number": 13,
         "status": "completed",
         "conclusion": "cancelled",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51223024277",
-        "updated_at": "2026-12-23T01:55:34Z",
-        "created_at": "2026-12-23T01:55:31Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488869356",
+        "updated_at": "2026-12-24T02:09:36Z",
+        "created_at": "2026-12-24T02:09:34Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     },
     {
       "file": "harbour_freebsd.yml",
       "run": {
-        "id": 51223027768,
-        "run_number": 11,
-        "status": "completed",
-        "conclusion": "success",
-        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51223027768",
-        "updated_at": "2026-12-23T02:00:28Z",
-        "created_at": "2026-12-23T01:55:32Z",
-        "head_sha": "2c9b1797f4c3d66de53f83ad4dc76d11a97b84d5",
+        "id": 51488872590,
+        "run_number": 12,
+        "status": "queued",
+        "conclusion": null,
+        "html_url": "https://github.com/FiveTechSoft/Harbour_builder/actions/runs/51488872590",
+        "updated_at": "2026-12-24T02:09:35Z",
+        "created_at": "2026-12-24T02:09:35Z",
+        "head_sha": "fd4b4865ff64cca8d773fd8f700cecd28b4e605d",
         "run_attempt": 1
       }
     }
   ],
   "recent_commits": [
+    {
+      "author": "druzus",
+      "date": "2026-12-23T23:14:40Z",
+      "html_url": "https://github.com/harbour/core/commit/4b1fbdf964b8520ccd3a03d710512e50df682f53",
+      "sha": "4b1fbdf964b8520ccd3a03d710512e50df682f53",
+      "short_sha": "4b1fbdf",
+      "subject": "2026-12-24 00:14 UTC+0100 Przemyslaw Czerpak (druzus/at/sen.waw.pl)"
+    },
     {
       "author": "alcz",
       "date": "2026-12-22T23:42:12Z",
@@ -382,14 +390,6 @@
       "sha": "aea8bffeb03ef2456642fbdef1fed6207db9dbd3",
       "short_sha": "aea8bff",
       "subject": "2026-12-09 11:48 UTC+0100 Przemyslaw Czerpak (druzus/at/sen.waw.pl)"
-    },
-    {
-      "author": "druzus",
-      "date": "2026-12-08T19:33:13Z",
-      "html_url": "https://github.com/harbour/core/commit/23b97c0e06b1c7528aeb1cb846ff71782c104100",
-      "sha": "23b97c0e06b1c7528aeb1cb846ff71782c104100",
-      "short_sha": "23b97c0",
-      "subject": "2026-12-08 20:33 UTC+0100 Przemyslaw Czerpak (druzus/at/sen.waw.pl)"
     }
   ]
 }
